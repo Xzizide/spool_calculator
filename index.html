@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beautiful Form</title>
+    <title>Spool Calculator</title>
     <style>
         * {
             margin: 0;
@@ -18,15 +18,16 @@
             justify-content: center;
             align-items: center;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
         }
 
-        .container {
+        .calculator {
             background: white;
             padding: 40px;
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 400px;
+            width: 100%;
+            max-width: 900px;
         }
 
         h1 {
@@ -36,24 +37,16 @@
             font-size: 28px;
         }
 
-        .form-group {
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 500;
-            font-size: 14px;
+        .input-group {
+            margin-bottom: 20px;
         }
 
         input {
             width: 100%;
-            padding: 12px 16px;
+            padding: 16px 20px;
             border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 16px;
+            border-radius: 12px;
+            font-size: 18px;
             transition: all 0.3s ease;
             outline: none;
         }
@@ -65,15 +58,16 @@
 
         button {
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
+            border-radius: 12px;
+            font-size: 18px;
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
         }
 
         button:hover {
@@ -84,33 +78,193 @@
         button:active {
             transform: translateY(0);
         }
+
+        .results-container {
+            margin-top: 30px;
+            display: none;
+            gap: 20px;
+        }
+
+        .results-container.show {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            padding: 25px 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .results-container.show {
+                grid-template-columns: 1fr;
+            }
+
+            .calculator {
+                max-width: 400px;
+            }
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .unit-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #f5f5f5;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .unit-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            color: #666;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0;
+        }
+
+        .unit-btn:hover {
+            transform: none;
+            box-shadow: none;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .unit-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Get Started</h1>
-        <form id="mainForm">
-            <div class="form-group">
-                <label for="name">Name</label>
-                <input type="text" id="name" name="name" placeholder="Enter your name" required>
+    <div class="calculator">
+        <h1>Spool Calculator</h1>
+
+        <div class="unit-selector">
+            <button class="unit-btn active" onclick="setUnit('mm')">mm</button>
+            <button class="unit-btn" onclick="setUnit('cm')">cm</button>
+            <button class="unit-btn" onclick="setUnit('m')">m</button>
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="yttreDiameter" placeholder="Yttre diameter" step="any" oninput="calculate()">
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="innerDiameter" placeholder="Inre diameter" step="any" oninput="calculate()">
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="tjocklek" placeholder="Tjocklek" step="any" oninput="calculate()">
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="result-item">
+                <div class="result-label">Millimeters</div>
+                <div class="result-value" id="resultMM">0 mm</div>
             </div>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            <div class="result-item">
+                <div class="result-label">Centimeters</div>
+                <div class="result-value" id="resultCM">0 cm</div>
             </div>
-            <div class="form-group">
-                <label for="phone">Phone</label>
-                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+            <div class="result-item">
+                <div class="result-label">Meters</div>
+                <div class="result-value" id="resultM">0 m</div>
             </div>
-            <button type="submit">Submit</button>
-        </form>
+        </div>
     </div>
 
     <script>
-        document.getElementById('mainForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Form submitted successfully!');
-        });
+        let currentUnit = 'mm';
+
+        function setUnit(unit) {
+            currentUnit = unit;
+
+            // Update button states
+            document.querySelectorAll('.unit-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Recalculate with new unit
+            calculate();
+        }
+
+        function calculate() {
+            const yttreDiameter = parseFloat(document.getElementById('yttreDiameter').value);
+            const innerDiameter = parseFloat(document.getElementById('innerDiameter').value);
+            const tjocklek = parseFloat(document.getElementById('tjocklek').value);
+
+            if (isNaN(yttreDiameter) || isNaN(innerDiameter) || isNaN(tjocklek)) {
+                document.getElementById('resultsContainer').classList.remove('show');
+                return;
+            }
+
+            // Convert to mm based on selected unit
+            let conversionToMM;
+            switch(currentUnit) {
+                case 'mm':
+                    conversionToMM = 1;
+                    break;
+                case 'cm':
+                    conversionToMM = 10;
+                    break;
+                case 'm':
+                    conversionToMM = 1000;
+                    break;
+            }
+
+            // Convert all inputs to mm
+            const yttreMM = yttreDiameter * conversionToMM;
+            const innerMM = innerDiameter * conversionToMM;
+            const tjocklekMM = tjocklek * conversionToMM;
+
+            // Calculate result in mm
+            const resultMM = (Math.PI * (yttreMM**2 - innerMM**2)/(4*tjocklekMM));
+            const resultCM = resultMM / 10;
+            const resultM = resultMM / 1000;
+
+            // Display all three results
+            document.getElementById('resultMM').textContent = Math.round(resultMM) + ' mm';
+            document.getElementById('resultCM').textContent = Math.round(resultCM) + ' cm';
+            document.getElementById('resultM').textContent = Math.round(resultM) + ' m';
+
+            document.getElementById('resultsContainer').classList.add('show');
+        }
     </script>
 </body>
 </html>
